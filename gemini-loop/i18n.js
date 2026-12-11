@@ -385,6 +385,8 @@
       sidebar: {
         hakimi: "哈基米",
         toggleTitle: "显示 / 隐藏 哈基米桌宠",
+        wallpaper: "壁纸",
+        wallpaperTitle: "切换 主题壁纸 / 原版界面",
         dimTitle: "切换背景亮度（极暗 / 偏暗 / 适中 / 较亮）",
         blurTitle: "切换背景模糊（清晰 / 微雾 / 柔和 / 深模糊）",
         matTitle: "切换玻璃质感（晶曜 / 丝绒 / 极光）· 连点 5 下触发彩蛋",
@@ -600,6 +602,8 @@
       sidebar: {
         hakimi: "Hakimi",
         toggleTitle: "Show / Hide Hakimi Pet",
+        wallpaper: "Wallpaper",
+        wallpaperTitle: "Toggle Theme Wallpaper / Original UI",
         dimTitle: "Cycle Backdrop Brightness",
         blurTitle: "Cycle Backdrop Blur",
         matTitle: "Cycle Glass Material (Crystal / Velvet / Aurora) · 5x Egg",
@@ -815,6 +819,8 @@
       sidebar: {
         hakimi: "ハキミ",
         toggleTitle: "ハキミ表示切替",
+        wallpaper: "壁紙",
+        wallpaperTitle: "テーマ壁紙 / オリジナル表示 切替",
         dimTitle: "背景の明るさ切替",
         blurTitle: "背景ぼかし切替",
         matTitle: "ガラス質感切替（5連打で実績）",
@@ -1030,6 +1036,8 @@
       sidebar: {
         hakimi: "하키미",
         toggleTitle: "하키미 펫 표시 / 숨기기",
+        wallpaper: "배경화면",
+        wallpaperTitle: "테마 배경화면 / 기본 UI 전환",
         dimTitle: "배경 밝기 전환",
         blurTitle: "배경 흐림 전환",
         matTitle: "글래스 질감 전환 (5회 클릭 이스터에그)",

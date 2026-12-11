@@ -6093,21 +6093,25 @@ function buildInjectionScript(
 
   // --- Antigravity Sidebar Pet Toggle (above Settings) ---
   let sidebarVisible = ${currentPrefs.petVisible ? "true" : "false"};
+  let sidebarBgEnabled = BG_ENABLED;
+  let sidebarBgPending = false;
+
+  function paintSidebarSwitch(track, knob, on) {
+    if (!track || !knob) return;
+    track.style.background = on
+      ? "linear-gradient(90deg, rgba(114, 158, 255, 0.56), rgba(176, 148, 244, 0.52) 55%, rgba(238, 156, 210, 0.58))"
+      : "rgba(196, 210, 255, 0.11)";
+    track.style.boxShadow = on
+      ? "inset 0 0 0 1px rgba(214, 228, 255, 0.28)"
+      : "inset 0 0 0 1px rgba(196, 210, 255, 0.14)";
+    knob.style.transform = on ? "translateX(10px)" : "translateX(0px)";
+    knob.style.background = on ? "#f6f8ff" : "rgba(220, 228, 255, 0.52)";
+  }
 
   function renderSidebarState(row) {
     if (!row) return;
-    const track = row.querySelector("[data-gh-sw-track]");
-    const knob = row.querySelector("[data-gh-sw-knob]");
-    if (track && knob) {
-      track.style.background = sidebarVisible
-        ? "linear-gradient(90deg, rgba(114, 158, 255, 0.56), rgba(176, 148, 244, 0.52) 55%, rgba(238, 156, 210, 0.58))"
-        : "rgba(196, 210, 255, 0.11)";
-      track.style.boxShadow = sidebarVisible
-        ? "inset 0 0 0 1px rgba(214, 228, 255, 0.28)"
-        : "inset 0 0 0 1px rgba(196, 210, 255, 0.14)";
-      knob.style.transform = sidebarVisible ? "translateX(10px)" : "translateX(0px)";
-      knob.style.background = sidebarVisible ? "#f6f8ff" : "rgba(220, 228, 255, 0.52)";
-    }
+    paintSidebarSwitch(row.querySelector("[data-gh-sw-track]"), row.querySelector("[data-gh-sw-knob]"), sidebarVisible);
+    paintSidebarSwitch(row.querySelector("[data-gh-wp-track]"), row.querySelector("[data-gh-wp-knob]"), sidebarBgEnabled);
   }
 
   function ensureSidebarControl() {
@@ -6155,6 +6159,50 @@ function buildInjectionScript(
           }
         })
         .catch(() => {});
+    });
+
+    const wpBtn = document.createElement("button");
+    wpBtn.type = "button";
+    wpBtn.dataset.ghRole = "wallpaper";
+    wpBtn.title = "切换 主题壁纸 / 原版界面";
+    wpBtn.style.cssText =
+      "flex:1 1 100%;height:30px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 8px;border-radius:6px;border:none;background:transparent;color:rgba(238,242,255,0.80);font-size:13px;font-weight:400;cursor:pointer;transition:background 0.14s ease,color 0.14s ease;";
+    wpBtn.innerHTML =
+      '<span style="display:flex;align-items:center;gap:8px;white-space:nowrap;">' +
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(164,202,255,0.78)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.6" fill="rgba(238,218,172,0.88)" stroke="none"/><path d="M21 16l-5.2-5.2L6 20" stroke="rgba(242,166,216,0.72)"/></svg>' +
+      '<span data-gh-wp-label>壁纸</span></span>' +
+      '<span data-gh-wp-track style="width:24px;height:14px;border-radius:999px;padding:2px;box-sizing:border-box;display:inline-flex;align-items:center;transition:background 0.16s ease,box-shadow 0.16s ease;">' +
+      '<span data-gh-wp-knob style="width:10px;height:10px;border-radius:999px;transition:transform 0.16s ease,background 0.16s ease;"></span></span>';
+    wpBtn.addEventListener("mouseenter", () => {
+      wpBtn.style.background = "rgba(255, 255, 255, 0.06)";
+      wpBtn.style.color = "#ffffff";
+    });
+    wpBtn.addEventListener("mouseleave", () => {
+      wpBtn.style.background = "transparent";
+      wpBtn.style.color = "rgba(243,244,246,0.78)";
+    });
+    wpBtn.addEventListener("click", () => {
+      if (sidebarBgPending) return;
+      const prev = sidebarBgEnabled;
+      sidebarBgEnabled = !prev;
+      sidebarBgPending = true;
+      renderSidebarState(row);
+      fetch("http://127.0.0.1:${PORT}/api/wallpaper", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ bgEnabled: sidebarBgEnabled }),
+      })
+        .then((r) => r.json())
+        .then((d) => {
+          if (typeof d?.bgEnabled === "boolean") sidebarBgEnabled = d.bgEnabled;
+        })
+        .catch(() => {
+          sidebarBgEnabled = prev;
+        })
+        .finally(() => {
+          sidebarBgPending = false;
+          renderSidebarState(document.getElementById(SIDEBAR_CTRL_ID));
+        });
     });
 
     const dimBtn = document.createElement("button");
@@ -6247,6 +6295,7 @@ function buildInjectionScript(
       fetch("http://127.0.0.1:${PORT}/api/update/apply", { method: "POST" }).catch(() => {});
     });
 
+    row.appendChild(wpBtn);
     row.appendChild(toggleBtn);
     row.appendChild(matBtn);
     row.appendChild(blurBtn);
@@ -6265,6 +6314,12 @@ function buildInjectionScript(
     const bl = rowEl.querySelector('[data-gh-role="blur"]');
     const dm = rowEl.querySelector('[data-gh-role="dim"]');
     const up = rowEl.querySelector('[data-gh-role="update"]');
+    const wp = rowEl.querySelector('[data-gh-role="wallpaper"]');
+    if (wp) {
+      if (L.wallpaperTitle) wp.title = L.wallpaperTitle;
+      const wpLabel = wp.querySelector("[data-gh-wp-label]");
+      if (wpLabel && L.wallpaper) wpLabel.textContent = L.wallpaper;
+    }
     if (tg) {
       tg.title = L.toggleTitle || tg.title;
       if (!tg.__ghLabelNode) {
@@ -6310,6 +6365,10 @@ function buildInjectionScript(
       sidebarEs.addEventListener("prefs", (ev) => {
         try {
           const p = JSON.parse(ev.data);
+          if (typeof p?.bgEnabled === "boolean" && !sidebarBgPending && p.bgEnabled !== sidebarBgEnabled) {
+            sidebarBgEnabled = p.bgEnabled;
+            renderSidebarState(document.getElementById(SIDEBAR_CTRL_ID));
+          }
           if (typeof p?.bgDim === "number") {
             document.documentElement.style.setProperty("--gh-bg-dim", String(p.bgDim));
           }
